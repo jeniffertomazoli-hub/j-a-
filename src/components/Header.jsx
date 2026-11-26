@@ -79,7 +79,7 @@ export default function Header({
 
   return (
     <>
-      <div className="max-w-2xl mx-auto px-2.5 sm:px-5 pt-2 sm:pt-2.5 pb-2 flex items-center justify-between gap-1.5 sm:gap-2 w-full">
+      <div className="max-w-2xl mx-auto px-2.5 sm:px-5 pt-2 sm:pt-2.5 pb-2 flex items-center justify-between gap-1.5 sm:gap-2 w-full min-w-0 overflow-hidden">
         {/* Brand & Days Counter */}
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-yellow border-2 sm:border-3 border-ink flex items-center justify-center font-display font-extrabold text-ink shrink-0 text-xs sm:text-sm shadow-brutsm">
@@ -168,7 +168,7 @@ export default function Header({
             className="flex items-center gap-1 pl-0.5 cursor-pointer active:scale-95 transition"
             title={`Conectado como ${nomeEu} (toque para alternar)`}
           >
-            <span className="text-xs font-bold text-white hidden sm:inline whitespace-nowrap">
+            <span className="text-xs font-bold text-white hidden md:inline whitespace-nowrap">
               Olá, {nomeEu}!
             </span>
             <Avatar

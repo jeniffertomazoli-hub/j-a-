@@ -345,7 +345,7 @@ export default function MemoriasTab({ quemSouEu, settings }) {
   }
 
   return (
-    <div className="px-3 sm:px-6 pt-4 max-w-2xl mx-auto pb-16 animate-fadeIn w-full overflow-hidden">
+    <div className="px-3 sm:px-5 pt-3 sm:pt-4 max-w-2xl mx-auto pb-20 animate-fadeIn w-full min-w-0">
       {/* Top Header Badge */}
       <div className="flex items-center justify-between mb-2">
         <p className="badge-brut bg-pink text-ink text-[10px]">

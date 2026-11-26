@@ -230,7 +230,7 @@ export default function CartasTab({ quemSouEu, settings }) {
   const cartasAbertas = cartas.filter((c) => c.aberta);
 
   return (
-    <div className="px-3 sm:px-6 pt-4 max-w-2xl mx-auto pb-16 animate-fadeIn w-full overflow-hidden">
+    <div className="px-3 sm:px-5 pt-3 sm:pt-4 max-w-2xl mx-auto pb-20 animate-fadeIn w-full min-w-0">
       {/* Header */}
       <div className="flex items-center justify-between gap-2 mb-2">
         <div className="flex items-center gap-1.5 sm:gap-2">

@@ -1,5 +1,5 @@
 // Service Worker para o Sintonia PWA e Notificações Push
-const CACHE_NAME = 'sintonia-cache-v5';
+const CACHE_NAME = 'sintonia-cache-v6';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

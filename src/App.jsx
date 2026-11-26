@@ -113,9 +113,9 @@ export function AppContent() {
   const meuFoto = quemSouEu === 'parceiro1' ? settings.foto1 : settings.foto2;
 
   return (
-    <div className="min-h-screen bg-royal text-ink flex flex-col w-full max-w-full overflow-x-hidden">
+    <div className="min-h-screen bg-royal text-ink flex flex-col w-full max-w-full min-w-0 overflow-x-hidden">
       <header
-        className="sticky top-0 z-30 bg-royal border-b-3 border-ink w-full max-w-full"
+        className="sticky top-0 z-30 bg-royal border-b-3 border-ink w-full max-w-full min-w-0 overflow-hidden"
         style={{ paddingTop: 'env(safe-area-inset-top)' }}
       >
         <Header
@@ -131,7 +131,7 @@ export function AppContent() {
         <Navigation tabAtiva={tabAtiva} onMudarTab={setTabAtiva} />
       </header>
 
-      <main className="flex-1 w-full max-w-full overflow-x-hidden">
+      <main className="flex-1 w-full max-w-full min-w-0 overflow-x-hidden">
         {tabAtiva === 'termometro' && (
           <TermometroTab
             quemSouEu={quemSouEu}
