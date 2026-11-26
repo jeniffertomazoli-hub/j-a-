@@ -304,7 +304,7 @@ export default function TopicosTab({ quemSouEu, settings }) {
   const ambosBatem = respostasPergunta.length >= 2;
 
   return (
-    <div className="px-3 sm:px-6 pt-4 max-w-md mx-auto pb-14 animate-fadeIn">
+    <div className="px-3 sm:px-6 pt-4 max-w-2xl mx-auto pb-14 animate-fadeIn w-full overflow-hidden">
       {/* Header */}
       <div className="flex items-center justify-between mb-2">
         <p className="badge-brut bg-purple text-ink text-[10px]">Planos & Sintonia 📋</p>

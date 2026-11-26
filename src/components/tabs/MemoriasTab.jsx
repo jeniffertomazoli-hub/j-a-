@@ -345,7 +345,7 @@ export default function MemoriasTab({ quemSouEu, settings }) {
   }
 
   return (
-    <div className="px-3 sm:px-6 pt-4 max-w-xl mx-auto pb-16 animate-fadeIn w-full overflow-hidden">
+    <div className="px-3 sm:px-6 pt-4 max-w-2xl mx-auto pb-16 animate-fadeIn w-full overflow-hidden">
       {/* Top Header Badge */}
       <div className="flex items-center justify-between mb-2">
         <p className="badge-brut bg-pink text-ink text-[10px]">
@@ -646,59 +646,74 @@ export default function MemoriasTab({ quemSouEu, settings }) {
       {lightbox.isOpen && lightbox.fotos.length > 0 && (
         <div
           onClick={handleFecharLightbox}
-          className="fixed inset-0 z-50 bg-ink/90 backdrop-blur-md flex flex-col justify-between p-3 sm:p-5 select-none animate-fadeIn overflow-y-auto"
+          className="fixed inset-0 z-50 bg-ink/95 backdrop-blur-md flex flex-col justify-between p-2.5 sm:p-5 select-none animate-fadeIn overflow-y-auto"
+          style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 8px)' }}
         >
+          {/* Botão Flutuante 'X' de Fechar - Sempre visível e de fácil toque no mobile */}
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              handleFecharLightbox();
+            }}
+            className="fixed top-3 right-3 sm:top-5 sm:right-5 z-60 w-11 h-11 rounded-full border-3 border-ink bg-pink text-white flex items-center justify-center font-black text-xl shadow-brut hover:scale-105 active:scale-90 transition cursor-pointer"
+            aria-label="Fechar Foto"
+            title="Fechar foto (X)"
+          >
+            ✕
+          </button>
+
           {/* Barra Superior */}
           <div
             onClick={(e) => e.stopPropagation()}
-            className="flex items-center justify-between gap-2 max-w-xl w-full mx-auto pb-2"
+            className="flex items-center justify-between gap-2 max-w-xl w-full mx-auto pb-2 pr-14 sm:pr-0"
           >
-            <span className="badge-brut bg-yellow text-ink text-[11px] font-black shadow-brutsm">
+            <span className="badge-brut bg-yellow text-ink text-[11px] sm:text-xs font-black shadow-brutsm">
               📸 Foto {lightbox.index + 1} de {lightbox.fotos.length}
             </span>
 
             <button
               onClick={handleFecharLightbox}
-              className="btn-brut px-3 py-1 bg-white text-ink text-xs font-black shadow-brutsm hover:bg-pink hover:text-white transition active:scale-95"
+              className="btn-brut px-3 py-1 bg-white text-ink text-xs font-black shadow-brutsm hover:bg-pink hover:text-white transition active:scale-95 hidden sm:flex items-center gap-1"
             >
-              ✕ Fechar
+              <span>✕</span>
+              <span>Fechar</span>
             </button>
           </div>
 
-          {/* Área Central: Foto com Setas ◀ e ▶ */}
+          {/* Área Central: Foto Responsiva com Setas ◀ e ▶ Sobrepostas */}
           <div
             onClick={(e) => e.stopPropagation()}
-            className="flex-1 flex items-center justify-between max-w-2xl w-full mx-auto my-auto gap-2 py-2"
+            className="relative flex-1 flex items-center justify-center w-full max-w-xl mx-auto my-auto px-1 py-1"
           >
-            {/* Seta Anterior */}
+            {/* Seta Anterior (Flutuante no mobile para não espremer a foto) */}
             <button
               onClick={handlePrevFoto}
-              className="w-10 h-10 sm:w-12 sm:h-12 rounded-full border-3 border-ink bg-white text-ink flex items-center justify-center font-black text-base sm:text-xl shadow-brut hover:bg-yellow active:scale-90 transition shrink-0 z-20"
+              className="absolute left-1 sm:-left-6 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-12 sm:h-12 rounded-full border-3 border-ink bg-white/95 text-ink flex items-center justify-center font-black text-base sm:text-xl shadow-brut hover:bg-yellow active:scale-90 transition z-30"
               title="Foto anterior (Seta esquerda ←)"
             >
               ◀
             </button>
 
-            {/* Imagem Ampliada com Suporte a Deslize (Swipe) */}
+            {/* Imagem Ampliada com Suporte a Deslize (Swipe) e 100% Responsiva */}
             <div
-              className="flex-1 flex items-center justify-center relative max-h-[55vh] px-1"
+              className="w-full flex items-center justify-center relative max-h-[60vh] sm:max-h-[55vh]"
               onTouchStart={handleTouchStart}
               onTouchEnd={handleTouchEnd}
             >
               <img
                 src={lightbox.fotos[lightbox.index]?.imagem_url}
                 alt={lightbox.fotos[lightbox.index]?.titulo}
-                className="max-h-[52vh] max-w-full rounded-2xl border-3 border-ink object-contain shadow-brut bg-white/5"
+                className="w-auto h-auto max-h-[58vh] sm:max-h-[52vh] max-w-full rounded-2xl border-3 border-ink object-contain shadow-brut bg-black/30"
               />
               <span className="sticker-stamp absolute bottom-2 right-4 text-3xl sm:text-4xl pointer-events-none drop-shadow">
                 {lightbox.fotos[lightbox.index]?.emojis?.[0] || '💖'}
               </span>
             </div>
 
-            {/* Seta Próxima */}
+            {/* Seta Próxima (Flutuante no mobile para não espremer a foto) */}
             <button
               onClick={handleNextFoto}
-              className="w-10 h-10 sm:w-12 sm:h-12 rounded-full border-3 border-ink bg-white text-ink flex items-center justify-center font-black text-base sm:text-xl shadow-brut hover:bg-yellow active:scale-90 transition shrink-0 z-20"
+              className="absolute right-1 sm:-right-6 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-12 sm:h-12 rounded-full border-3 border-ink bg-white/95 text-ink flex items-center justify-center font-black text-base sm:text-xl shadow-brut hover:bg-yellow active:scale-90 transition z-30"
               title="Próxima foto (Seta direita →)"
             >
               ▶

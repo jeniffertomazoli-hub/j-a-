@@ -95,7 +95,7 @@ export default function QuizTab({ quemSouEu, settings }) {
       }}
     />
   ) : (
-    <div className="px-4 sm:px-6 pt-5 max-w-md mx-auto pb-12 animate-fadeIn">
+    <div className="px-4 sm:px-6 pt-5 max-w-2xl mx-auto pb-12 animate-fadeIn w-full overflow-hidden">
       <div className="flex items-center justify-between mb-2">
         <p className="badge-brut bg-pink text-ink">Sintonia & Amor 💞</p>
         <button
@@ -438,7 +438,7 @@ function GerenciarPerguntasView({ perguntas, onVoltar }) {
   }
 
   return (
-    <div className="px-4 sm:px-6 pt-5 max-w-md mx-auto pb-12 animate-fadeIn">
+    <div className="px-4 sm:px-6 pt-5 max-w-2xl mx-auto pb-12 animate-fadeIn w-full overflow-hidden">
       <button
         onClick={onVoltar}
         className="btn-brut py-1.5 px-3 bg-white text-ink text-xs font-black mb-4 shadow-brutsm flex items-center gap-1"

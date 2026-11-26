@@ -43,14 +43,25 @@ export function useNotificationWatcher(quemSouEu, settings, onNovaNotificacao) {
       try {
         const nuvemNotifs = await buscarNotificacoesCasalNuvem(quemSouEu);
         if (nuvemNotifs && nuvemNotifs.length > 0) {
-          const lastSeen = Number(localStorage.getItem('sintonia_last_seen_notif') || '0');
+          let rawLast = '';
+          try {
+            rawLast = localStorage.getItem('sintonia_last_seen_notif') || '';
+          } catch {}
+
+          if (!rawLast) {
+            try {
+              localStorage.setItem('sintonia_last_seen_notif', String(Date.now()));
+            } catch {}
+            return;
+          }
+
+          const lastSeen = Number(rawLast || '0');
           const novos = nuvemNotifs.filter((n) => {
             const t = n.timestamp || new Date(n.criado_em).getTime();
             return t > lastSeen;
           });
 
           if (novos.length > 0) {
-            // Dispara para o mais recente que não foi visto
             const maisRecente = novos[0];
             dispararNotificacaoSegura(
               maisRecente.titulo,
@@ -60,7 +71,9 @@ export function useNotificationWatcher(quemSouEu, settings, onNovaNotificacao) {
             const maiorTimestamp = Math.max(
               ...novos.map((n) => n.timestamp || new Date(n.criado_em).getTime())
             );
-            localStorage.setItem('sintonia_last_seen_notif', String(maiorTimestamp));
+            try {
+              localStorage.setItem('sintonia_last_seen_notif', String(maiorTimestamp));
+            } catch {}
           }
         }
       } catch (err) {

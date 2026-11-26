@@ -5,6 +5,8 @@ import {
   editarCartaAbraQuando,
   abrirCarta,
   excluirCarta,
+  buscarCartasLixeira,
+  restaurarCartaDaLixeira,
   subscribeToTable,
 } from '../../lib/supabase';
 import { compressImage } from '../../lib/imageUtils';
@@ -66,6 +68,7 @@ export default function CartasTab({ quemSouEu, settings }) {
   const [cartaRevelada, setCartaRevelada] = useState(null);
   const [deleteModal, setDeleteModal] = useState({ isOpen: false, id: null });
   const [confirmarAberturaModal, setConfirmarAberturaModal] = useState({ isOpen: false, carta: null });
+  const [lixeiraModal, setLixeiraModal] = useState({ isOpen: false, cartas: [], loading: false });
 
   useEffect(() => {
     carregar();
@@ -181,12 +184,37 @@ export default function CartasTab({ quemSouEu, settings }) {
   async function handleConfirmDelete() {
     try {
       await excluirCarta(deleteModal.id);
-      toast.success('Carta removida.');
+      toast.success('Carta movida para a lixeira (recuperável a qualquer momento)! 🗑️');
       setDeleteModal({ isOpen: false, id: null });
       carregar();
     } catch (err) {
       console.error(err);
       toast.error('Erro ao excluir carta.');
+    }
+  }
+
+  async function handleAbrirLixeira() {
+    setLixeiraModal((prev) => ({ ...prev, isOpen: true, loading: true }));
+    try {
+      const itens = await buscarCartasLixeira();
+      setLixeiraModal({ isOpen: true, cartas: itens, loading: false });
+    } catch (e) {
+      console.warn('Erro ao abrir lixeira:', e);
+      toast.error('Não consegui acessar a lixeira agora.');
+      setLixeiraModal((prev) => ({ ...prev, loading: false }));
+    }
+  }
+
+  async function handleRestaurarCarta(item) {
+    try {
+      await restaurarCartaDaLixeira(item.lixeiraId, item);
+      toast.love(`Carta "${item.titulo}" restaurada com sucesso! 💌`);
+      const itens = await buscarCartasLixeira();
+      setLixeiraModal({ isOpen: itens.length > 0, cartas: itens, loading: false });
+      carregar();
+    } catch (e) {
+      console.error(e);
+      toast.error('Erro ao restaurar carta.');
     }
   }
 
@@ -202,13 +230,22 @@ export default function CartasTab({ quemSouEu, settings }) {
   const cartasAbertas = cartas.filter((c) => c.aberta);
 
   return (
-    <div className="px-3 sm:px-6 pt-4 max-w-md mx-auto pb-14 animate-fadeIn w-full overflow-hidden">
+    <div className="px-3 sm:px-6 pt-4 max-w-2xl mx-auto pb-16 animate-fadeIn w-full overflow-hidden">
       {/* Header */}
-      <div className="flex items-center justify-between mb-2">
-        <p className="badge-brut bg-pink text-ink text-[10px]">
-          Cartas Secretas 💌
-        </p>
-        <span className="text-[11px] font-extrabold text-white/80">
+      <div className="flex items-center justify-between gap-2 mb-2">
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <p className="badge-brut bg-pink text-ink text-[10px] sm:text-xs">
+            Cartas Secretas 💌
+          </p>
+          <button
+            onClick={handleAbrirLixeira}
+            className="badge-brut bg-white text-ink text-[10px] sm:text-xs hover:bg-yellow transition shadow-brutsm flex items-center gap-1 cursor-pointer active:scale-95"
+            title="Ver e restaurar cartas apagadas da lixeira"
+          >
+            🗑️ Lixeira / Restaurar
+          </button>
+        </div>
+        <span className="text-[11px] sm:text-xs font-extrabold text-white/90">
           {settings.apelido1} & {settings.apelido2}
         </span>
       </div>
@@ -216,14 +253,14 @@ export default function CartasTab({ quemSouEu, settings }) {
       <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-white mb-1 leading-tight">
         Abra Quando...
       </h1>
-      <p className="text-xs text-white/80 font-medium mb-4 leading-relaxed">
+      <p className="text-xs sm:text-sm text-white/80 font-medium mb-4 leading-relaxed">
         Escreva cartas secretas para {settings.apelido1 === meuNome ? settings.apelido2 : settings.apelido1} abrir nos momentos certos 💜
       </p>
 
       {/* Botão de Nova Carta */}
       <button
         onClick={() => setShowForm((prev) => !prev)}
-        className="btn-brut w-full py-3 bg-white text-ink text-xs font-black mb-5 shadow-brut flex items-center justify-center gap-2"
+        className="btn-brut w-full py-3 bg-white text-ink text-xs sm:text-sm font-black mb-5 shadow-brut flex items-center justify-center gap-2 hover:bg-yellow/30 active:scale-98 transition"
       >
         {showForm ? '✕ Fechar' : '💌 Escrever Nova Carta Secreta'}
       </button>
@@ -339,8 +376,8 @@ export default function CartasTab({ quemSouEu, settings }) {
               return (
                 <div
                   key={carta.id}
-                  className={`card-brut p-4 shadow-brut relative overflow-hidden transition ${
-                    escritaPorMim ? 'bg-white/90' : 'bg-yellow/20'
+                  className={`card-brut p-4 sm:p-5 shadow-brut relative overflow-hidden transition ${
+                    escritaPorMim ? 'bg-white/95' : 'bg-yellow/20'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-3">
@@ -353,20 +390,20 @@ export default function CartasTab({ quemSouEu, settings }) {
                           size="xs"
                           corFundo={ehEscritorP1 ? 'bg-yellow' : 'bg-pink'}
                         />
-                        <span className={`badge-brut text-[9px] ${escritaPorMim ? 'bg-purple text-ink' : 'bg-pink text-ink'}`}>
+                        <span className={`badge-brut text-[10px] sm:text-xs ${escritaPorMim ? 'bg-purple text-ink' : 'bg-pink text-ink'}`}>
                           {escritaPorMim ? 'Você escreveu' : `De ${nomeEscritor}`}
                         </span>
                       </div>
 
-                      <p className="font-display font-bold text-ink text-sm leading-snug pr-4">
+                      <p className="font-display font-bold text-ink text-base sm:text-lg leading-snug pr-2">
                         {escritaPorMim ? (
-                          <span className="italic opacity-70">🔒 {carta.titulo}</span>
+                          <span className="italic opacity-80">🔒 {carta.titulo}</span>
                         ) : (
                           <>🔒 {carta.titulo}</>
                         )}
                       </p>
 
-                      <p className="text-[10px] text-ink/50 font-bold mt-1">
+                      <p className="text-xs sm:text-sm text-ink/60 font-bold mt-1">
                         Criada em {formatDataCurta(carta.criado_em)}
                       </p>
                     </div>
@@ -376,14 +413,14 @@ export default function CartasTab({ quemSouEu, settings }) {
                         <>
                           <button
                             onClick={() => setCartaPrevia(carta)}
-                            className="btn-brut px-2.5 py-1.5 bg-yellow text-ink text-[10px] font-black shadow-brutsm flex items-center justify-center gap-1 hover:scale-102 transition"
+                            className="btn-brut px-3 sm:px-4 py-1.5 sm:py-2 bg-yellow text-ink text-xs sm:text-sm font-black shadow-brutsm flex items-center justify-center gap-1 hover:scale-102 transition"
                             title="Reler o que você escreveu antes de ser aberta"
                           >
                             👁️ Reler
                           </button>
                           <button
                             onClick={() => handleAbrirEdicao(carta)}
-                            className="btn-brut px-2.5 py-1 bg-white text-ink text-[10px] font-black shadow-brutsm flex items-center justify-center gap-1 hover:bg-yellow/20 transition"
+                            className="btn-brut px-3 sm:px-4 py-1.5 sm:py-2 bg-white text-ink text-xs sm:text-sm font-black shadow-brutsm flex items-center justify-center gap-1 hover:bg-yellow/20 transition"
                             title="Editar carta antes de ser aberta"
                           >
                             ✏️ Editar
@@ -392,14 +429,14 @@ export default function CartasTab({ quemSouEu, settings }) {
                       ) : (
                         <button
                           onClick={() => setConfirmarAberturaModal({ isOpen: true, carta })}
-                          className="btn-brut px-3 py-2 bg-yellow text-ink text-[10px] font-black shadow-brutsm hover:scale-102 transition"
+                          className="btn-brut px-3.5 sm:px-5 py-2 sm:py-2.5 bg-yellow text-ink text-xs sm:text-sm font-black shadow-brutsm hover:scale-102 transition"
                         >
                           Abrir 💌
                         </button>
                       )}
                       <button
                         onClick={() => setDeleteModal({ isOpen: true, id: carta.id })}
-                        className="text-ink/30 hover:text-pink text-xs p-1 text-center transition"
+                        className="text-ink/40 hover:text-pink text-sm sm:text-base p-1.5 text-center transition hover:scale-110"
                         title="Excluir carta"
                       >
                         🗑️
@@ -416,7 +453,7 @@ export default function CartasTab({ quemSouEu, settings }) {
       {/* Cartas Abertas */}
       {cartasAbertas.length > 0 && (
         <div>
-          <h2 className="font-display font-extrabold text-white text-base mb-3 flex items-center gap-2">
+          <h2 className="font-display font-extrabold text-white text-base sm:text-lg mb-3 flex items-center gap-2">
             💜 Histórico de Cartas Abertas ({cartasAbertas.length})
           </h2>
 
@@ -433,11 +470,11 @@ export default function CartasTab({ quemSouEu, settings }) {
               return (
                 <div
                   key={carta.id}
-                  className="card-brut p-4 shadow-brutsm bg-white/80 opacity-80"
+                  className="card-brut p-4 sm:p-5 shadow-brutsm bg-white/90 hover:bg-white transition"
                 >
-                  <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-start justify-between gap-3">
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-1.5 mb-1">
+                      <div className="flex items-center gap-1.5 mb-1.5">
                         <Avatar
                           foto={fotoEscritor}
                           emoji={emojiEscritor}
@@ -445,14 +482,14 @@ export default function CartasTab({ quemSouEu, settings }) {
                           size="xs"
                           corFundo={ehEscritorP1 ? 'bg-yellow' : 'bg-pink'}
                         />
-                        <span className="badge-brut bg-cyan text-ink text-[9px]">
+                        <span className="badge-brut bg-cyan text-ink text-[10px] sm:text-xs">
                           ✉️ Aberta!
                         </span>
                       </div>
-                      <p className="font-display font-bold text-ink text-sm leading-snug">
+                      <p className="font-display font-bold text-ink text-base sm:text-lg leading-snug">
                         {carta.titulo}
                       </p>
-                      <p className="text-[10px] text-ink/50 font-bold mt-1">
+                      <p className="text-xs sm:text-sm text-ink/60 font-semibold mt-1">
                         Escrita por {nomeEscritor} · Aberta por {nomeLeitor} em{' '}
                         {formatDataCurta(carta.aberta_em)}
                       </p>
@@ -460,13 +497,13 @@ export default function CartasTab({ quemSouEu, settings }) {
                     <div className="flex flex-col gap-1.5 shrink-0">
                       <button
                         onClick={() => setCartaRevelada(carta)}
-                        className="btn-brut px-2.5 py-1.5 bg-white text-ink text-[10px] font-black shadow-brutsm"
+                        className="btn-brut px-3.5 sm:px-4 py-2 bg-white text-ink text-xs sm:text-sm font-black shadow-brutsm hover:bg-yellow transition"
                       >
                         Reler 💌
                       </button>
                       <button
                         onClick={() => setDeleteModal({ isOpen: true, id: carta.id })}
-                        className="text-ink/30 hover:text-pink text-xs p-1 text-center"
+                        className="text-ink/40 hover:text-pink text-sm sm:text-base p-1.5 text-center transition hover:scale-110"
                         title="Excluir carta"
                       >
                         🗑️
@@ -570,11 +607,70 @@ export default function CartasTab({ quemSouEu, settings }) {
         title="Excluir Carta"
         badgeText="Atenção"
         badgeColor="bg-pink"
-        confirmText="Sim, Excluir"
+        confirmText="Sim, Mover para Lixeira"
         onConfirm={handleConfirmDelete}
         isDestructive={true}
       >
-        <p>Deseja excluir esta carta permanentemente?</p>
+        <p className="text-sm font-semibold">
+          Deseja mover esta carta para a lixeira?
+        </p>
+        <p className="text-xs text-ink/60 mt-1">
+          Ela poderá ser restaurada a qualquer momento tocando no botão <strong>🗑️ Lixeira / Restaurar</strong> no topo da aba.
+        </p>
+      </Modal>
+
+      {/* Modal Lixeira / Restaurar Cartas */}
+      <Modal
+        isOpen={lixeiraModal.isOpen}
+        onClose={() => setLixeiraModal((prev) => ({ ...prev, isOpen: false }))}
+        title="Lixeira de Cartas 🗑️"
+        badgeText="Recuperação Segura"
+        badgeColor="bg-yellow"
+        cancelText="Fechar"
+      >
+        {lixeiraModal.loading ? (
+          <div className="py-8 flex items-center justify-center">
+            <div className="spinner" />
+          </div>
+        ) : lixeiraModal.cartas.length === 0 ? (
+          <div className="py-6 text-center text-ink/80 space-y-2">
+            <p className="text-4xl">💌</p>
+            <p className="text-sm font-black text-ink">Nenhuma carta na lixeira no momento!</p>
+            <p className="text-xs text-ink/60">
+              Todas as 12 cartas continuam ativas e seguras no histórico do casal.
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-3 max-h-[60vh] overflow-y-auto py-1">
+            <p className="text-xs text-ink/70 font-semibold mb-1">
+              Toque em <strong>Restaurar 💌</strong> para colocar a carta de volta na aba:
+            </p>
+            {lixeiraModal.cartas.map((c) => (
+              <div
+                key={c.lixeiraId || c.id}
+                className="card-brut p-3.5 bg-white flex items-center justify-between gap-3 shadow-brutsm"
+              >
+                <div className="min-w-0 flex-1">
+                  <span className="badge-brut bg-pink text-ink text-[9px] mb-1">
+                    {c.aberta ? '✉️ Aberta' : '🔒 Fechada'}
+                  </span>
+                  <p className="font-display font-bold text-sm text-ink truncate">
+                    {c.titulo || 'Carta sem título'}
+                  </p>
+                  <p className="text-[11px] text-ink/60 line-clamp-2 mt-0.5">
+                    {c.mensagem || '(Sem mensagem)'}
+                  </p>
+                </div>
+                <button
+                  onClick={() => handleRestaurarCarta(c)}
+                  className="btn-brut px-3 py-1.5 bg-yellow text-ink text-xs font-black shadow-brutsm shrink-0 hover:scale-105 active:scale-95 transition"
+                >
+                  Restaurar 💌
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
       </Modal>
     </div>
   );

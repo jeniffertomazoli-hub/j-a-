@@ -64,26 +64,19 @@ export function obterCanalBroadcastCasal() {
 // Inicia inscrição do canal imediatamente ao carregar
 obterCanalBroadcastCasal();
 
-// Reconexão automática em celulares ao desbloquear tela ou voltar para o app
+// Reconexão suave ao voltar para o app
 if (typeof window !== 'undefined') {
   const reconectarSeNecessario = () => {
-    if (document.visibilityState === 'visible' || navigator.onLine) {
-      if (statusInscricaoCanal !== 'SUBSCRIBED') {
-        console.log('Reconectando Realtime canal_sintonia_notificacoes...');
-        if (canalBroadcastConectado) {
-          try {
-            supabase.removeChannel(canalBroadcastConectado);
-          } catch {}
-          canalBroadcastConectado = null;
+    try {
+      if (document.visibilityState === 'visible' && navigator.onLine) {
+        if (statusInscricaoCanal !== 'SUBSCRIBED' && statusInscricaoCanal !== 'connecting') {
+          obterCanalBroadcastCasal();
         }
-        obterCanalBroadcastCasal();
       }
-    }
+    } catch {}
   };
 
-  document.addEventListener('visibilitychange', reconectarSeNecessario);
-  window.addEventListener('focus', reconectarSeNecessario);
-  window.addEventListener('online', reconectarSeNecessario);
+  document.addEventListener('visibilitychange', reconectarSeNecessario, { passive: true });
 }
 
 export async function enviarBroadcastCasal(payload) {
@@ -928,8 +921,79 @@ export async function abrirCarta(id, aberta_por) {
 }
 
 export async function excluirCarta(id) {
+  // Salva na lixeira da nuvem antes de excluir para permitir restauração a qualquer momento
+  try {
+    const { data: carta } = await supabase
+      .from('cartas_abra_quando')
+      .select('*')
+      .eq('id', id)
+      .single();
+
+    if (carta) {
+      await supabase.from('respostas_diarias').insert({
+        data: '2099-07-07',
+        parceiro: carta.escrita_por || 'parceiro2',
+        respostas: {
+          tipo: 'carta_lixeira',
+          carta,
+          deletado_em: new Date().toISOString(),
+        },
+      });
+    }
+  } catch (err) {
+    console.warn('Erro ao salvar carta na lixeira:', err);
+  }
+
   const { error } = await supabase.from('cartas_abra_quando').delete().eq('id', id);
   if (error) throw error;
+}
+
+export async function buscarCartasLixeira() {
+  try {
+    const { data, error } = await supabase
+      .from('respostas_diarias')
+      .select('*')
+      .eq('data', '2099-07-07')
+      .order('criado_em', { ascending: false });
+
+    if (error) throw error;
+    return (data || []).map((item) => ({
+      lixeiraId: item.id,
+      ...(item.respostas?.carta || {}),
+      deletado_em: item.respostas?.deletado_em || item.criado_em,
+    }));
+  } catch (err) {
+    console.error('Erro ao buscar cartas da lixeira:', err);
+    return [];
+  }
+}
+
+export async function restaurarCartaDaLixeira(lixeiraId, cartaData) {
+  const { data, error } = await supabase
+    .from('cartas_abra_quando')
+    .insert({
+      titulo: cartaData.titulo,
+      mensagem: cartaData.mensagem,
+      escrita_por: cartaData.escrita_por,
+      foto_url: cartaData.foto_url || null,
+      aberta: !!cartaData.aberta,
+      aberta_por: cartaData.aberta_por || null,
+      aberta_em: cartaData.aberta_em || null,
+    })
+    .select()
+    .single();
+
+  if (error) throw error;
+
+  if (lixeiraId) {
+    try {
+      await supabase.from('respostas_diarias').delete().eq('id', lixeiraId);
+    } catch (e) {
+      console.warn('Erro ao remover da lixeira:', e);
+    }
+  }
+
+  return data;
 }
 
 // -------------------------------------------------------------

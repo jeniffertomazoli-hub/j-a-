@@ -29,7 +29,7 @@ export default function Navigation({ tabAtiva, onMudarTab }) {
     <div className="relative w-full max-w-full overflow-hidden">
       <div
         ref={containerRef}
-        className="max-w-3xl mx-auto flex gap-1.5 sm:gap-2 overflow-x-auto scrollbar-none px-2.5 sm:px-5 pb-2 pt-0.5"
+        className="max-w-2xl mx-auto flex gap-1.5 sm:gap-2 overflow-x-auto scrollbar-none px-2.5 sm:px-5 pb-2 pt-0.5"
       >
         {TABS.map((tab) => {
           const isActive = tabAtiva === tab.id;
